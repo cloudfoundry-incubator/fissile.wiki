@@ -1,3 +1,0 @@
-
-This is a sample chart for testing secret generation capabilities.
-

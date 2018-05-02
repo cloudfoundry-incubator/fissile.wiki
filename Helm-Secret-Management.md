@@ -1,5 +1,5 @@
 
-Sample charts are available [here](assets/chart-secrets/).
+Sample charts are available [here](assets/chart-secrets.zip).
 
 # Use cases
 
