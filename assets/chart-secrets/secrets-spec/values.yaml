@@ -1,0 +1,5 @@
+---
+secrets:
+  mypassword: null
+env:
+  myvalue: somedefault

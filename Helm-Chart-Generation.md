@@ -8,7 +8,7 @@ These files are used by the operator to configure SCF prior to deployment.
 
 ## scf-config.yml
 
-> See example [here](https://github.com/SUSE/cloudfoundry/blob/vladi-design/design/helm-chart-generation/scf-values.yml).
+> See example [here](assets/helm-chart-generation/scf-values.yml).
 
 This file contains all environment variables defined in the role manifest that are not secrets.
 
@@ -27,7 +27,7 @@ Comments should be wrapped with an 80 character limit.
 
 ## scf-secrets.yml
 
-> See example [here](https://github.com/SUSE/cloudfoundry/blob/vladi-design/design/helm-chart-generation/scf-secrets.yml).
+> See example [here](assets/helm-chart-generation/scf-secrets.yml).
 
 This file contains all the environment variables in the role manifest that are secrets and have a generator type of `password`.
 
@@ -41,7 +41,7 @@ For vars that have `immutable: true`, the comments are appended with the line `C
 
 ## scf-certs.yml
 
-> See example [here](https://github.com/SUSE/cloudfoundry/blob/vladi-design/design/helm-chart-generation/scf-certs.yml).
+> See example [here](assets/helm-chart-generation/scf-certs.yml).
 
 This file contains all the environment variables in the role manifest that are secrets and have a generator type that's not `password`.
 
@@ -54,7 +54,7 @@ For each var, the certificate generation information is transformed into human r
 
 ## scf-sizing.yml
 
-> See example [here](https://github.com/SUSE/cloudfoundry/blob/vladi-design/design/helm-chart-generation/scf-sizing.yml).
+> See example [here](assets/helm-chart-generation/scf-sizing.yml).
 
 This file contains a list of all non-dev roles in the role manifest. Each key contains subkeys for changing how many containers are run for the respective role and the size of each container.
 

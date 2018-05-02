@@ -1,0 +1,8 @@
+---
+secrets:
+  mypassword: null
+  v3pass: null
+env:
+  myvalue: somedefault
+kube:
+  generated_secrets_counter: 1

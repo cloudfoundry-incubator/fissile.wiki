@@ -1,6 +1,5 @@
 
-Sample charts are available here:
-https://github.com/SUSE/cloudfoundry/tree/vladi-design/design/chart-secrets
+Sample charts are available [here](assets/chart-secrets/).
 
 # Use cases
 
@@ -115,6 +114,6 @@ helm upgrade --set kube.generated_secrets_counter=2 mysecrets .
 ```
 
 
-# What has not been covered:
+# What has not been covered
 
-Deleting and cleaning up secrets from one version to the next
+Deleting and cleaning up secrets from one version to the next.

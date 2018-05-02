@@ -1,0 +1,173 @@
+---
+sizing:
+  # This is a description for the nats role. It should come from the role
+  # manifest. This is dummy text.
+  nats:
+    # The nats role can scale between 1 and 3 instances
+    count: 3
+    memory: 256
+    vcpu-count: 4
+
+  # This is a description for the consul role. It should come from the role
+  # manifest. This is dummy text.
+  consul:
+    # The consul role can scale between 1 and 3 instances
+    count: 3
+    memory: 256
+    vcpu-count: 2
+    disk-sizes:
+      consul-data: 1
+
+  # This is a description for the mysql role. It should come from the role
+  # manifest. This is dummy text.
+  mysql:
+    # The mysql role can scale between 1 and 3 instances
+    count: 3
+    memory: 3027
+    vcpu-count: 2
+    disk-sizes:
+      mysql-data: 2
+
+  # This is a description for the mysql-proxy role. It should come from the role
+  # manifest. This is dummy text.
+  mysql-proxy:
+    # The mysql-proxy role cannot be scaled
+    count: 1
+    memory: 256
+    vcpu-count: 2
+
+  # This is a description for the diego-database role. It should come from the role
+  # manifest. This is dummy text.
+  diego-database:
+    # The diego-database role cannot be scaled
+    count: 1
+    memory: 256
+    vcpu-count: 4
+    disk-sizes:
+      diego-database-data: 2
+
+  # This is a description for the router role. It should come from the role
+  # manifest. This is dummy text.
+  router:
+    # The router role can scale between 1 and 65535 instances
+    count: 3
+    memory: 256
+    vcpu-count: 4
+
+  # This is a description for the tcp-router role. It should come from the role
+  # manifest. This is dummy text.
+  tcp-router:
+    # The tcp-router role can scale between 1 and 3 instances
+    count: 3
+    memory: 256
+    vcpu-count: 2
+
+  # This is a description for the routing-api role. It should come from the role
+  # manifest. This is dummy text.
+  routing-api:
+    # The routing-api role cannot be scaled
+    count: 1
+    memory: 512
+    vcpu-count: 4
+
+  # This is a description for the api role. It should come from the role
+  # manifest. This is dummy text.
+  api:
+    # The api role can scale between 1 and 65535 instances
+    count: 3
+    memory: 2560
+    vcpu-count: 4
+
+  # This is a description for the api-worker role. It should come from the role
+  # manifest. This is dummy text.
+  api-worker:
+    # The api-worker role can scale between 1 and 65535 instances
+    count: 3
+    memory: 512
+    vcpu-count: 2
+
+  # This is a description for the blobstore role. It should come from the role
+  # manifest. This is dummy text.
+  blobstore:
+    # The blobstore role cannot be scaled
+    count: 3
+    memory: 1536
+    vcpu-count: 1
+    disk-sizes:
+      blobstore-data: 5
+
+  # This is a description for the clock-global role. It should come from the role
+  # manifest. This is dummy text.
+  clock-global:
+    # The clock-global role can scale between 1 and 65535 instances
+    count: 3
+    memory: 512
+    vcpu-count: 2
+
+  # This is a description for the doppler role. It should come from the role
+  # manifest. This is dummy text.
+  doppler:
+    # The doppler role can scale between 1 and 65535 instances
+    count: 3
+    memory: 256
+    vcpu-count: 2
+
+  # This is a description for the etcd role. It should come from the role
+  # manifest. This is dummy text.
+  etcd:
+    # The etcd role can scale between 1 and 3 instances
+    count: 3
+    memory: 256
+    vcpu-count: 2
+    disk-sizes:
+      cf-etcd-data: 2
+
+  # This is a description for the loggregator role. It should come from the role
+  # manifest. This is dummy text.
+  loggregator:
+    # The loggregator role can scale between 1 and 65535 instances
+    count: 3
+    memory: 256
+    vcpu-count: 2
+
+  # This is a description for the diego-brain role. It should come from the role
+  # manifest. This is dummy text.
+  diego-brain:
+    # The diego-brain role can scale between 1 and 3 instances
+    count: 3
+    memory: 256
+    vcpu-count: 4
+
+  # This is a description for the diego-cc-bridge role. It should come from the role
+  # manifest. This is dummy text.
+  diego-cc-bridge:
+    # The diego-cc-bridge role cannot be scaled
+    count: 3
+    memory: 512
+    vcpu-count: 4
+
+  # This is a description for the diego-route-emitter role. It should come from the role
+  # manifest. This is dummy text.
+  diego-route-emitter:
+    # The diego-route-emitter role cannot be scaled
+    count: 3
+    memory: 256
+    vcpu-count: 2
+
+  # This is a description for the diego-access role. It should come from the role
+  # manifest. This is dummy text.
+  diego-access:
+    # The diego-access role can scale between 1 and 3 instances
+    count: 3
+    memory: 256
+    vcpu-count: 2
+
+  # This is a description for the diego-cell role. It should come from the role
+  # manifest. This is dummy text.
+  diego-cell:
+    # The diego-cell role can scale between 1 and 254 instances
+    count: 3
+    memory: 256
+    vcpu-count: 4
+    disk-sizes:
+      garden-graph: 5
