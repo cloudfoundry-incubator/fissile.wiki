@@ -1,0 +1,165 @@
+
+All roles are deployed as stateful sets. Indexes and rolling updates are useful and most similar to how BOSH works.
+
+## Supported role tags
+
+|Role Tag|Description
+|---|---|
+|headless|A load balancing service will **not** be created for the role.
+|active-passive|Fissile will setup a special readiness probe that alters a label for the pods, used by the load balancing service as a selector.
+|sequential-startup|Pods will be part of a StatefulSet that has an `OrderedReady` `podManagementPolicy`. All other roles will be StatefulSets with a `Parallel` `podManagementPolicy`. The BOSH `spec.index` property will not be set to the StatefulSet index, but to the number of pods running the current pod's image.
+
+> These tags cannot be applied to `bosh-task` roles.
+
+## Role tag compatibility
+
+|headless|active-passive|sequential-startup|what happens?
+|---|---|---|---|
+|×|×|×|Parallel StatefulSet; Load Balancing Service;  `spec.index` is the pod's index;
+|×|×|✓|OrderedReady StatefulSet; Load Balancing Service; `spec.index` is the count of pods running the same image;
+|×|✓|×|Parallel StatefulSet; Load Balancing Service; required A/P healthcheck; `spec.index` is the pod's index;
+|×|✓|✓|OrderedReady StatefulSet; Load Balancing Service; required A/P healthcheck; `spec.index` is the count of pods running the same image;
+|✓|×|×|Parallel StatefulSet; no Service; `spec.index` is the pod's index;
+|✓|×|✓|OrderedReady StatefulSet; no Service; `spec.index` is the count of pods running the same image;
+|✓|✓|×|not supported
+|✓|✓|✓|not supported
+
+> Fissile should validate tag usage and throw an error if an unsupported combination is used.
+
+## Load Balancing Service
+
+The service is created with the proper `skiff-role-name` selector:
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:  
+    name: routing-api
+    namespace: cf
+spec:  
+    clusterIP: 10.254.115.98
+    ports:  
+    - name: routing-api
+      port: 3000
+      protocol: TCP
+      targetPort: routing-api
+    selector:
+      skiff-role-name: routing-api
+    sessionAffinity: None
+    type: ClusterIP
+status:
+    loadBalancer: {}
+```
+
+## Default readiness probe
+
+The default readiness probe must check if all monit processes are up and running. Sample implementation:
+
+```sh
+if [ -z "$(monit summary | grep Process | grep -v running)" ]
+then
+  exit 0
+else
+  exit 1
+fi
+```
+
+The default readiness probe cannot be changed.
+It should be built into images by fissile, at `/opt/fissile/readiness-probe.sh`. The readiness probe for roles should then look something like:
+
+```yaml
+readinessProbe:
+  exec:
+    command:
+    - /opt/fissile/readiness-probe.sh
+  initialDelaySeconds: 5
+  periodSeconds: 5
+```
+
+## Active/Passive roles
+
+When the `active-passive` tag is present, the load balancing service has an extra selector for `skiff-role-active`:
+
+```yaml
+    selector:
+      skiff-role-active: "true"
+      skiff-role-name: routing-api
+```
+
+> Important: by default all pods that have an `active-passive` tag are started with `skiff-role-active: "false"`
+
+
+Active/Passive roles also need to specify an extra script for checking whether the role is active. Example:
+
+```yaml
+- name: routing-api
+  tags: [active-passive]
+  jobs:
+  - name: routing-api
+    release_name: routing
+  processes:
+  - name: metron_agent
+  - name: routing-api
+  run:
+    active-passive-probe: '/var/vcap/jobs/routing-api-check/bin/routing-api-ready.sh' 
+```
+
+> The `/var/vcap/jobs/routing-api-check/bin/routing-api-ready.sh` script needs to be rendered as part of a BOSH job.
+
+The script is embedded by fissile within the default readiness probe.
+For the above example, `/opt/fissile/readiness-probe.sh` would look like this:
+
+```sh
+if `/var/vcap/jobs/routing-api-check/bin/routing-api-ready.sh` then
+    kubectl label --overwrite pods `hostname` --namespace $KUBERNETES_NAMESPACE skiff-role-active=true 
+else
+    kubectl label --overwrite pods `hostname` --namespace $KUBERNETES_NAMESPACE skiff-role-active=false 
+fi
+
+if [ -z "$(monit summary | grep Process | grep -v running)" ]
+then
+  exit 0
+else
+  exit 1
+fi
+```
+
+> Important: stemcells need to include the `kubectl` CLI, to facilitate the `active-passive-probe.sh` script.
+
+
+## Tag usage for scf
+
+The general rules:
+
+- if something needs locket, it will be active/passive
+- if something connects to a DB, it should start sequentially since at some point it might need to run migrations
+- if a role's service address is not being used, it should be headless
+
+> Note: services are referenced as both `<role>.((KUBE_SERVICE_DOMAIN_SUFFIX))` as well as `<role>.((KUBERNETES_NAMESPACE))`.
+> This is inconsistent. We should only be using `<role>.((KUBE_SERVICE_DOMAIN_SUFFIX))`.
+
+|role|tags
+|---|---|
+|syslog-scheduler|`headless` (service not used)
+|syslog-rlp|`headless` (service not used)
+|syslog-adapter|`headless` (service not used)
+|nats|`headless` (service not used)
+|mysql|`headless`, `sequential-startup` (doesn't need a service - it's proxied by mysql-proxy, need ordered startup to ensure healthy clustering, uses `spec.bootstrap` to perform initialization)
+|mysql-proxy|
+|cf-usb|`sequential-startup` (connects to a DB)
+|diego-locket|`sequential-startup` (connects to a DB)
+|diego-api|`active-passive`, `sequential-startup` (uses locket to grab a lock, connects to a db)
+|router|`headless` (service not used)
+|tcp-router|`headless` (service not used)
+|routing-api|`active-passive`, `sequential-startup` (uses locket to grab a lock, connects to a db and performs migrations)
+|api|`sequential-startup` (connects to db, only the replica with `spec.bootstrap == true` runs migrations)
+|cc-worker|`headless` (service not used)
+|blobstore|
+|cc-clock|`headless` (service not used)
+|doppler|`headless` (doesn't need a service, advertises itself)
+|loggregator|`headless` (service not used)
+|diego-brain|`active-passive` (uses locket to grab a lock)
+|cc-uploader|
+|diego-access|
+|nfs-broker|`sequential-startup` (connects to a DB)
+|diego-cell|`headless` (service not used)
