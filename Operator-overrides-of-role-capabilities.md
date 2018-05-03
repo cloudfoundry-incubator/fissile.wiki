@@ -4,7 +4,7 @@ This document specifies a number of changes to the generated helm charts which w
 
 ----
 
-The basics of the change are to provide operators with new keys in the `values.yaml` they can edit. In their default state the chart will simply use the security context from the manifest (SCM). When edited the chart will use the SCM and merge the operator information into it.
+The basics of the change are to provide operators with new keys in the `values.yaml` they can edit. In their default state the chart will simply use the security context generated from the manifest (SCM). When edited the chart will use the SCM and merge the operator information into it.
 
 * `values.yaml` is extended with keys of the form `sizing.<rolename>.capabilities`.
    The key is of type list, taking the operator-defined set of capabilities, or `ALL`.
