@@ -29,15 +29,14 @@ The basics of the change are to provide operators with new keys in the `values.y
    * Any capabilities added can be taken as-is, mostly. The only special case case is the capability `ALL`, which has to be translated to `privileged` when present, regardless of any other.
    * Fissile is changed to emit
      ```
-     {{ if has .Values.sizing.<role>.capabilities ALL -}}
            - securityContext:
+           {{ if has .Values.sizing.<role>.capabilities ALL -}}
                privileged: true
-     {{- end }}
-     {{ if not (has .Values.sizing.<role>.capabilities ALL) -}}
-           - securityContext:
+           {{- end }}
+           {{ if not (has .Values.sizing.<role>.capabilities ALL) -}}
                capabilities:
                  add: {{ .Values.sizing.<role>.capabilities }}
-     {{- end }}
+           {{- end }}
      ```
 
 1. Original SCM is `cap-list`, i.e:
@@ -54,12 +53,11 @@ The basics of the change are to provide operators with new keys in the `values.y
      These duplicates however do not matter, and while it is possible to concatenate two lists the code for that is very convoluted and non-obvious. See later section.
    * Fissile is changed to emit
      ```
-     {{ if has .Values.sizing.<role>.capabilities ALL -}}
            - securityContext:
+           {{ if has .Values.sizing.<role>.capabilities ALL -}}
                privileged: true
-     {{- end }}
-     {{ if not (has .Values.sizing.<role>.capabilities ALL) -}}
-           - securityContext:
+           {{- end }}
+           {{ if not (has .Values.sizing.<role>.capabilities ALL) -}}
                capabilities:
                  add:
                  - <<role manifest cap 1>>
@@ -67,7 +65,7 @@ The basics of the change are to provide operators with new keys in the `values.y
                  {{- range .Values.sizing.<role>.capabilities }}
                  - .
                  {{- end }}
-     {{- end }}
+           {{- end }}
      ```
 
 Notes:
