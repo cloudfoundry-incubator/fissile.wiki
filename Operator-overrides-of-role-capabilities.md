@@ -30,10 +30,10 @@ The basics of the change are to provide operators with new keys in the `values.y
    * Fissile is changed to emit
      ```
            - securityContext:
-           {{ if has .Values.sizing.<role>.capabilities ALL -}}
+           {{ if has "ALL" .Values.sizing.<role>.capabilities -}}
                privileged: true
            {{- end }}
-           {{ if not (has .Values.sizing.<role>.capabilities ALL) -}}
+           {{ if not (has "ALL" .Values.sizing.<role>.capabilities) -}}
                capabilities:
                  add: {{ .Values.sizing.<role>.capabilities }}
            {{- end }}
@@ -54,10 +54,10 @@ The basics of the change are to provide operators with new keys in the `values.y
    * Fissile is changed to emit
      ```
            - securityContext:
-           {{ if has .Values.sizing.<role>.capabilities ALL -}}
+           {{ if has "ALL" .Values.sizing.<role>.capabilities -}}
                privileged: true
            {{- end }}
-           {{ if not (has .Values.sizing.<role>.capabilities ALL) -}}
+           {{ if not (has "ALL" .Values.sizing.<role>.capabilities) -}}
                capabilities:
                  add:
                  - <<role manifest cap 1>>
