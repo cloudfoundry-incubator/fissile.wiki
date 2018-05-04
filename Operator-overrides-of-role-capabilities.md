@@ -69,7 +69,7 @@ The basics of the change are to provide operators with new keys in the `values.y
                  - <<role manifest cap 1>>
                  (...)
                  {{- range .Values.sizing.<role>.capabilities }}
-                 - .
+                 - {{ . }}
                  {{- end }}
            {{- end }}
      ```
