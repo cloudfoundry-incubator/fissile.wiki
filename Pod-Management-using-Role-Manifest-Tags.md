@@ -13,16 +13,16 @@ All roles are deployed as stateful sets. Indexes and rolling updates are useful 
 
 ## Role tag compatibility
 
-|headless          |active-passive    |sequential-startup|deployment type         |`spec.index`    |`spec.bootstrap`                  |service       |comments
-|---               |---               |---               |---                     |---             |---                               |---           |---
-|×                 |×                 |×                 |Parallel StatefulSet    |the pod's index |`false`                           |Load Balancing|
-|×                 |×                 |:white_check_mark:|OrderedReady StatefulSet|some number     |if no other pod running this image|Load Balancing|
-|×                 |:white_check_mark:|×                 |Parallel StatefulSet    |the pod's index |`false`                           |Load Balancing|required A/P healthcheck
-|×                 |:white_check_mark:|:white_check_mark:|OrderedReady StatefulSet|some number     |if no other pod running this image|Load Balancing|required A/P healthcheck
-|:white_check_mark:|×                 |×                 |Parallel StatefulSet    |the pod's index |`false`                           |×             |
-|:white_check_mark:|×                 |:white_check_mark:|OrderedReady StatefulSet|some number     |if no other pod running this image|×             |
-|:white_check_mark:|:white_check_mark:|×                 |N/A                     |N/A             |N/A                               |N/A           |not supported
-|:white_check_mark:|:white_check_mark:|:white_check_mark:|N/A                     |N/A             |N/A                               |N/A           |not supported
+|headless          |active-passive    |sequential-startup|deployment type         |`spec.index`     |`spec.bootstrap`                  |service       |comments
+|---               |---               |---               |---                     |---              |---                               |---           |---
+|×                 |×                 |×                 |Parallel StatefulSet    |arbitrary number |`false`                           |Load Balancing|
+|×                 |×                 |:white_check_mark:|OrderedReady StatefulSet|the pod's index  |if no other pod running this image|Load Balancing|
+|×                 |:white_check_mark:|×                 |Parallel StatefulSet    |arbitrary number |`false`                           |Load Balancing|required A/P healthcheck
+|×                 |:white_check_mark:|:white_check_mark:|OrderedReady StatefulSet|the pod's index  |if no other pod running this image|Load Balancing|required A/P healthcheck
+|:white_check_mark:|×                 |×                 |Parallel StatefulSet    |arbitrary number |`false`                           |×             |
+|:white_check_mark:|×                 |:white_check_mark:|OrderedReady StatefulSet|the pod's index  |if no other pod running this image|×             |
+|:white_check_mark:|:white_check_mark:|×                 |N/A                     |N/A              |N/A                               |N/A           |not supported
+|:white_check_mark:|:white_check_mark:|:white_check_mark:|N/A                     |N/A              |N/A                               |N/A           |not supported
 
 > Fissile should validate tag usage and throw an error if an unsupported combination is used.
 
