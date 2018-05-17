@@ -23,9 +23,6 @@ All roles are deployed as stateful sets. Indexes and rolling updates are useful 
 |:white_check_mark:|:white_check_mark:|×                 |N/A                     |N/A              |N/A                               |N/A           |not supported
 |:white_check_mark:|:white_check_mark:|:white_check_mark:|N/A                     |N/A              |N/A                               |N/A           |not supported
 
-Hello [aaa][z] foo bar baz
-
-
 †: the pod index is the number in the pod name; for example, the pod `foo-0` has an index of `0`.
 
 > Fissile should validate tag usage and throw an error if an unsupported combination is used.
