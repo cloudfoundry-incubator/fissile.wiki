@@ -7,22 +7,26 @@ All roles are deployed as stateful sets. Indexes and rolling updates are useful 
 |---|---|
 |headless|A load balancing service will **not** be created for the role.
 |active-passive|Fissile will setup a special readiness probe that alters a label for the pods, used by the load balancing service as a selector.
-|sequential-startup|Pods will be part of a StatefulSet that has an `OrderedReady` `podManagementPolicy`. All other roles will be StatefulSets with a `Parallel` `podManagementPolicy`. The BOSH `spec.index` property will not be set to the StatefulSet index, but to the number of pods running the current pod's image.
+|sequential-startup|Pods will be part of a StatefulSet that has an `OrderedReady` `podManagementPolicy`. All other roles will be StatefulSets with a `Parallel` `podManagementPolicy`.
 
 > These tags cannot be applied to `bosh-task` roles.
 
 ## Role tag compatibility
-
 |headless          |active-passive    |sequential-startup|deployment type         |`spec.index`     |`spec.bootstrap`                  |service       |comments
 |---               |---               |---               |---                     |---              |---                               |---           |---
 |×                 |×                 |×                 |Parallel StatefulSet    |arbitrary number |`false`                           |Load Balancing|
-|×                 |×                 |:white_check_mark:|OrderedReady StatefulSet|the pod's index  |if no other pod running this image|Load Balancing|
+|×                 |×                 |:white_check_mark:|OrderedReady StatefulSet|the pod's index† |if no other pod running this image|Load Balancing|
 |×                 |:white_check_mark:|×                 |Parallel StatefulSet    |arbitrary number |`false`                           |Load Balancing|required A/P healthcheck
-|×                 |:white_check_mark:|:white_check_mark:|OrderedReady StatefulSet|the pod's index  |if no other pod running this image|Load Balancing|required A/P healthcheck
+|×                 |:white_check_mark:|:white_check_mark:|OrderedReady StatefulSet|the pod's index† |if no other pod running this image|Load Balancing|required A/P healthcheck
 |:white_check_mark:|×                 |×                 |Parallel StatefulSet    |arbitrary number |`false`                           |×             |
-|:white_check_mark:|×                 |:white_check_mark:|OrderedReady StatefulSet|the pod's index  |if no other pod running this image|×             |
+|:white_check_mark:|×                 |:white_check_mark:|OrderedReady StatefulSet|the pod's index† |if no other pod running this image|×             |
 |:white_check_mark:|:white_check_mark:|×                 |N/A                     |N/A              |N/A                               |N/A           |not supported
 |:white_check_mark:|:white_check_mark:|:white_check_mark:|N/A                     |N/A              |N/A                               |N/A           |not supported
+
+Hello [aaa][z] foo bar baz
+
+
+†: the pod index is the number in the pod name; for example, the pod `foo-0` has an index of `0`.
 
 > Fissile should validate tag usage and throw an error if an unsupported combination is used.
 
