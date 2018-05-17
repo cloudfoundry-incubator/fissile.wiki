@@ -13,16 +13,16 @@ All roles are deployed as stateful sets. Indexes and rolling updates are useful 
 
 ## Role tag compatibility
 
-|headless|active-passive|sequential-startup|what happens?
-|---|---|---|---|
-|×|×|×|Parallel StatefulSet; Load Balancing Service;  `spec.index` is the pod's index;
-|×|×|✓|OrderedReady StatefulSet; Load Balancing Service; `spec.index` is the count of pods running the same image;
-|×|✓|×|Parallel StatefulSet; Load Balancing Service; required A/P healthcheck; `spec.index` is the pod's index;
-|×|✓|✓|OrderedReady StatefulSet; Load Balancing Service; required A/P healthcheck; `spec.index` is the count of pods running the same image;
-|✓|×|×|Parallel StatefulSet; no Service; `spec.index` is the pod's index;
-|✓|×|✓|OrderedReady StatefulSet; no Service; `spec.index` is the count of pods running the same image;
-|✓|✓|×|not supported
-|✓|✓|✓|not supported
+|headless          |active-passive    |sequential-startup|deployment type         |`spec.index`                        |service       |comments
+|---               |---               |---               |---                     |---                                 |---           |---
+|×                 |×                 |×                 |Parallel StatefulSet    |the pod's index                     |Load Balancing|
+|×                 |×                 |:white_check_mark:|OrderedReady StatefulSet|count of pods running the same image|Load Balancing|
+|×                 |:white_check_mark:|×                 |Parallel StatefulSet    |the pod's index                     |Load Balancing|required A/P healthcheck
+|×                 |:white_check_mark:|:white_check_mark:|OrderedReady StatefulSet|count of pods running the same image|Load Balancing|required A/P healthcheck
+|:white_check_mark:|×                 |×                 |Parallel StatefulSet    |the pod's index                     |×             |
+|:white_check_mark:|×                 |:white_check_mark:|OrderedReady StatefulSet|count of pods running the same image|×             |
+|:white_check_mark:|:white_check_mark:|×                 |N/A                     |N/A                                 |N/A           |not supported
+|:white_check_mark:|:white_check_mark:|:white_check_mark:|N/A                     |N/A                                 |N/A           |not supported
 
 > Fissile should validate tag usage and throw an error if an unsupported combination is used.
 
