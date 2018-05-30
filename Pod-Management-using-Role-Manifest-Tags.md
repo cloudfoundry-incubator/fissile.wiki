@@ -150,8 +150,8 @@ The general rules:
 |cf-usb|`sequential-startup` (connects to a DB)
 |diego-locket|`sequential-startup` (connects to a DB)
 |diego-api|`active-passive`, `sequential-startup` (uses locket to grab a lock, connects to a db)
-|router|`headless` (service not used)
-|tcp-router|`headless` (service not used)
+|router|
+|tcp-router|
 |routing-api|`active-passive`, `sequential-startup` (uses locket to grab a lock, connects to a db and performs migrations)
 |api|`sequential-startup` (connects to db, only the replica with `spec.bootstrap == true` runs migrations)
 |cc-worker|`headless` (service not used)
