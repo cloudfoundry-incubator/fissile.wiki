@@ -144,9 +144,9 @@ The general rules:
 |syslog-scheduler|`headless` (service not used)
 |syslog-rlp|`headless` (service not used)
 |syslog-adapter|`headless` (service not used)
-|nats|`headless` (service not used)
+|nats| (service needed for other roles to communicate with nats)
 |mysql|`headless`, `sequential-startup` (doesn't need a service - it's proxied by mysql-proxy, need ordered startup to ensure healthy clustering, uses `spec.bootstrap` to perform initialization)
-|mysql-proxy|
+|mysql-proxy| `active-passive` (only one switchboard can be active at a time)
 |cf-usb|`sequential-startup` (connects to a DB)
 |diego-locket|`sequential-startup` (connects to a DB)
 |diego-api|`active-passive`, `sequential-startup` (uses locket to grab a lock, connects to a db)
