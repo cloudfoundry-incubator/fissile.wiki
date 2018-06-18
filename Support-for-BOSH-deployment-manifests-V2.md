@@ -6,7 +6,7 @@ See [here](https://bosh.io/docs/manifest-v2/#instance-groups) for more informati
 
 ## Configgin changes
 
-Configgin needs to have a new flag (`--deployment-manifest, -b`) that allows the caller too specify a path to a bosh deployment manifest.
+Configgin needs to have a new flag (`--deployment-manifest, -b`) that allows the caller to specify a path to a bosh deployment manifest.
 When rendering, configgin will load the deployment manifest and use the properties defined there.
 Priorities:
 - bosh deployment manifest
