@@ -6,7 +6,7 @@ See [here](https://bosh.io/docs/manifest-v2/#instance-groups) for more informati
 
 ## Configgin changes
 
-Configgin needs to have a new flag (`--deployment-manifest, -b`) that allows the caller to specify a path to a bosh deployment manifest.
+Configgin needs to have a new flag (`--bosh-deployment-manifest, -b`) that allows the caller to specify a path to a bosh deployment manifest.
 When rendering, configgin will load the deployment manifest and use the properties defined there.
 Priorities:
 - bosh deployment manifest
@@ -26,7 +26,7 @@ The template file needs to define a secret named `deployment-manifest`.
 ### Pod spec changes
 
 Pod specs will mount the `deployment-manifest` secret to `/opt/fissile/deployment-manifest/`.
-The pod's entrypoint (`run.sh`) will pass this file as an argument to `configgin` using the `--bosh-deployment` flag.
+The pod's entrypoint (`run.sh`) will pass this file as an argument to `configgin` using the `--bosh-deployment-manifest` flag.
 
 ## Examples
 
@@ -35,7 +35,6 @@ The pod's entrypoint (`run.sh`) will pass this file as an argument to `configgin
 
 ```yaml
 ---
-
 configuration:
   variables:
     - name: ROUTER_CERTS
