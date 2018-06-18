@@ -5,3 +5,4 @@ Welcome to the fissile wiki!
 * [[Helm Chart Generation]] (Implemented)
 * [[Helm Secret Management]] (Implemented)
 * [[Pod Management using Role Manifest Tags]] (Implemented)
+* [[Support for BOSH deployment manifests V2]] (In Review)
