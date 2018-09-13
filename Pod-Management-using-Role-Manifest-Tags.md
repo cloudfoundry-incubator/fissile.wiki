@@ -20,6 +20,7 @@ All roles are deployed as stateful sets. Indexes and rolling updates are useful 
 |×                 |:white_check_mark:|                  |OrderedReady StatefulSet|the pod's index† |if no other pod running this image|×             |
 |:white_check_mark:|×                 |                  |N/A                     |N/A              |N/A                               |N/A           |not supported
 |:white_check_mark:|:white_check_mark:|                  |N/A                     |N/A              |N/A                               |N/A           |not supported
+
 †: the pod's [ordinal index](https://kubernetes.io/docs/tutorials/stateful-application/basic-stateful-set/#pods-in-a-statefulset) is the number in the pod name; for example, the pod `foo-0` has an index of `0`.
 
 > Fissile should validate tag usage and throw an error if an unsupported combination is used.
