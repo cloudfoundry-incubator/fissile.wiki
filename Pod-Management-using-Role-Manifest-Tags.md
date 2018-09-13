@@ -144,27 +144,27 @@ The general rules:
 |adapter|
 |consul|
 |nats|(service needed for other roles to communicate with nats)
-|mysql|sequential-startup (doesn't need a service - it's proxied by mysql-proxy, need ordered startup to ensure healthy clustering, uses `spec.bootstrap` to perform initialization)
-|postgres|sequential-startup
-|cf-usb|sequential-startup (connects to a DB)
-|diego-api|active-passive,sequential-startup (uses locket to grab a lock, connects to a db)
+|mysql|`sequential-startup` (doesn't need a service - it's proxied by mysql-proxy, need ordered startup to ensure healthy clustering, uses `spec.bootstrap` to perform initialization)
+|postgres|`sequential-startup`
+|cf-usb|`sequential-startup` (connects to a DB)
+|diego-api|`active-passive`,`sequential-startup` (uses locket to grab a lock, connects to a db)
 |router|
 |tcp-router|
-|routing-api|active-passive,sequential-startup (uses locket to grab a lock, connects to a db and performs migrations)
-|api|sequential-startup (connects to db, only the replica with `spec.bootstrap == true` runs migrations)
+|routing-api|`active-passive`,`sequential-startup` (uses locket to grab a lock, connects to a db and performs migrations)
+|api|`sequential-startup` (connects to db, only the replica with `spec.bootstrap == true` runs migrations)
 |cc-worker|(service not used)
 |blobstore|
 |cc-clock|(service not used)
 |doppler|(doesn't need a service, advertises itself)
 |log-api|
-|diego-brain|active-passive (uses locket to grab a lock)
+|diego-brain|`active-passive` (uses locket to grab a lock)
 |cc-uploader|
 |diego-access|
-|nfs-broker|sequential-startup (connects to a DB)
+|nfs-broker|`sequential-startup` (connects to a DB)
 |diego-cell|(service not used)
-|acceptance-tests-brain|stop-on-failure
-|acceptance-tests|stop-on-failure
-|smoke-tests|stop-on-failure
+|acceptance-tests-brain|`stop-on-failure`
+|acceptance-tests|`stop-on-failure`
+|smoke-tests|`stop-on-failure`
 |secret-generation|
 |post-deployment-setup|
 |credhub-user|
@@ -172,4 +172,4 @@ The general rules:
 |autoscaler-api|
 |autoscaler-metrics|
 |autoscaler-actors|
-|autoscaler-smoke|stop-on-failure
+|autoscaler-smoke|`stop-on-failure`
