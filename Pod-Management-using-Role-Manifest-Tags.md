@@ -7,9 +7,7 @@ All roles are deployed as stateful sets. Indexes and rolling updates are useful 
 |---|---|
 |active-passive|Fissile will setup a special readiness probe that alters a label for the pods, used by the load balancing service as a selector.
 |sequential-startup|Pods will be part of a StatefulSet that has an `OrderedReady` `podManagementPolicy`. All other roles will be StatefulSets with a `Parallel` `podManagementPolicy`.
-|stop-on-failure|
-
-> These tags cannot be applied to `bosh-task` roles.
+|stop-on-failure|A `bosh-task` with the tag `stop-on-failure` is a basic Pod that won't restart, even if it fails. This can be used to run tests where you need it to fail, and not restart the pod.
 
 ## Role tag compatibility
 |active-passive    |sequential-startup|stop-on-failure   |deployment type         |`spec.index`     |`spec.bootstrap`                  |service       |comments
