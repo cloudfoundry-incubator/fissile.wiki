@@ -5,24 +5,23 @@ All roles are deployed as stateful sets. Indexes and rolling updates are useful 
 
 |Role Tag|Description
 |---|---|
-|headless|A load balancing service will **not** be created for the role.
 |active-passive|Fissile will setup a special readiness probe that alters a label for the pods, used by the load balancing service as a selector.
 |sequential-startup|Pods will be part of a StatefulSet that has an `OrderedReady` `podManagementPolicy`. All other roles will be StatefulSets with a `Parallel` `podManagementPolicy`.
+|stop-on-failure|
 
 > These tags cannot be applied to `bosh-task` roles.
 
 ## Role tag compatibility
-|headless          |active-passive    |sequential-startup|deployment type         |`spec.index`     |`spec.bootstrap`                  |service       |comments
+|active-passive    |sequential-startup|stop-on-failure   |deployment type         |`spec.index`     |`spec.bootstrap`                  |service       |comments
 |---               |---               |---               |---                     |---              |---                               |---           |---
-|×                 |×                 |×                 |Parallel StatefulSet    |arbitrary number |`false`                           |Load Balancing|
-|×                 |×                 |:white_check_mark:|OrderedReady StatefulSet|the pod's index† |if no other pod running this image|Load Balancing|
-|×                 |:white_check_mark:|×                 |Parallel StatefulSet    |arbitrary number |`false`                           |Load Balancing|required A/P healthcheck
-|×                 |:white_check_mark:|:white_check_mark:|OrderedReady StatefulSet|the pod's index† |if no other pod running this image|Load Balancing|required A/P healthcheck
-|:white_check_mark:|×                 |×                 |Parallel StatefulSet    |arbitrary number |`false`                           |×             |
-|:white_check_mark:|×                 |:white_check_mark:|OrderedReady StatefulSet|the pod's index† |if no other pod running this image|×             |
-|:white_check_mark:|:white_check_mark:|×                 |N/A                     |N/A              |N/A                               |N/A           |not supported
-|:white_check_mark:|:white_check_mark:|:white_check_mark:|N/A                     |N/A              |N/A                               |N/A           |not supported
-
+|×                 |×                 |                  |Parallel StatefulSet    |arbitrary number |`false`                           |Load Balancing|
+|×                 |:white_check_mark:|                  |OrderedReady StatefulSet|the pod's index† |if no other pod running this image|Load Balancing|
+|:white_check_mark:|×                 |                  |Parallel StatefulSet    |arbitrary number |`false`                           |Load Balancing|required A/P healthcheck
+|:white_check_mark:|:white_check_mark:|                  |OrderedReady StatefulSet|the pod's index† |if no other pod running this image|Load Balancing|required A/P healthcheck
+|×                 |×                 |                  |Parallel StatefulSet    |arbitrary number |`false`                           |×             |
+|×                 |:white_check_mark:|                  |OrderedReady StatefulSet|the pod's index† |if no other pod running this image|×             |
+|:white_check_mark:|×                 |                  |N/A                     |N/A              |N/A                               |N/A           |not supported
+|:white_check_mark:|:white_check_mark:|                  |N/A                     |N/A              |N/A                               |N/A           |not supported
 †: the pod's [ordinal index](https://kubernetes.io/docs/tutorials/stateful-application/basic-stateful-set/#pods-in-a-statefulset) is the number in the pod name; for example, the pod `foo-0` has an index of `0`.
 
 > Fissile should validate tag usage and throw an error if an unsupported combination is used.
@@ -141,26 +140,36 @@ The general rules:
 
 |role|tags
 |---|---|
-|syslog-scheduler|`headless` (service not used)
-|syslog-rlp|`headless` (service not used)
-|syslog-adapter|`headless` (service not used)
-|nats| (service needed for other roles to communicate with nats)
-|mysql|`headless`, `sequential-startup` (doesn't need a service - it's proxied by mysql-proxy, need ordered startup to ensure healthy clustering, uses `spec.bootstrap` to perform initialization)
-|mysql-proxy| `active-passive` (only one switchboard can be active at a time)
-|cf-usb|`sequential-startup` (connects to a DB)
-|diego-locket|`sequential-startup` (connects to a DB)
-|diego-api|`active-passive`, `sequential-startup` (uses locket to grab a lock, connects to a db)
+|syslog-scheduler|(service not used)
+|adapter|
+|consul|
+|nats|(service needed for other roles to communicate with nats)
+|mysql|sequential-startup (doesn't need a service - it's proxied by mysql-proxy, need ordered startup to ensure healthy clustering, uses `spec.bootstrap` to perform initialization)
+|postgres|sequential-startup
+|cf-usb|sequential-startup (connects to a DB)
+|diego-api|active-passive,sequential-startup (uses locket to grab a lock, connects to a db)
 |router|
 |tcp-router|
-|routing-api|`active-passive`, `sequential-startup` (uses locket to grab a lock, connects to a db and performs migrations)
-|api|`sequential-startup` (connects to db, only the replica with `spec.bootstrap == true` runs migrations)
-|cc-worker|`headless` (service not used)
+|routing-api|active-passive,sequential-startup (uses locket to grab a lock, connects to a db and performs migrations)
+|api|sequential-startup (connects to db, only the replica with `spec.bootstrap == true` runs migrations)
+|cc-worker|(service not used)
 |blobstore|
-|cc-clock|`headless` (service not used)
-|doppler|`headless` (doesn't need a service, advertises itself)
-|loggregator|`headless` (service not used)
-|diego-brain|`active-passive` (uses locket to grab a lock)
+|cc-clock|(service not used)
+|doppler|(doesn't need a service, advertises itself)
+|log-api|
+|diego-brain|active-passive (uses locket to grab a lock)
 |cc-uploader|
 |diego-access|
-|nfs-broker|`sequential-startup` (connects to a DB)
-|diego-cell|`headless` (service not used)
+|nfs-broker|sequential-startup (connects to a DB)
+|diego-cell|(service not used)
+|acceptance-tests-brain|stop-on-failure
+|acceptance-tests|stop-on-failure
+|smoke-tests|stop-on-failure
+|secret-generation|
+|post-deployment-setup|
+|credhub-user|
+|autoscaler-postgres|
+|autoscaler-api|
+|autoscaler-metrics|
+|autoscaler-actors|
+|autoscaler-smoke|stop-on-failure
