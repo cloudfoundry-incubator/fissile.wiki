@@ -10,20 +10,17 @@ All roles are deployed as stateful sets. Indexes and rolling updates are useful 
 |stop-on-failure|A `bosh-task` with the tag `stop-on-failure` is a basic Pod that won't restart, even if it fails. This can be used to run tests where you need it to fail, and not restart the pod.
 
 ## Role tag compatibility
-|active-passive    |sequential-startup|stop-on-failure   |deployment type         |`spec.index`     |`spec.bootstrap`                  |service       |comments
-|---               |---               |---               |---                     |---              |---                               |---           |---
-|×                 |×                 |                  |Parallel StatefulSet    |arbitrary number |`false`                           |Load Balancing|
-|×                 |:white_check_mark:|                  |OrderedReady StatefulSet|the pod's index† |if no other pod running this image|Load Balancing|
-|:white_check_mark:|×                 |                  |Parallel StatefulSet    |arbitrary number |`false`                           |Load Balancing|required A/P healthcheck
-|:white_check_mark:|:white_check_mark:|                  |OrderedReady StatefulSet|the pod's index† |if no other pod running this image|Load Balancing|required A/P healthcheck
-|×                 |×                 |                  |Parallel StatefulSet    |arbitrary number |`false`                           |×             |
-|×                 |:white_check_mark:|                  |OrderedReady StatefulSet|the pod's index† |if no other pod running this image|×             |
-|:white_check_mark:|×                 |                  |N/A                     |N/A              |N/A                               |N/A           |not supported
-|:white_check_mark:|:white_check_mark:|                  |N/A                     |N/A              |N/A                               |N/A           |not supported
+|active-passive    |sequential-startup|deployment type         |`spec.index`     |`spec.bootstrap`                  |comments
+|---               |---               |---                     |---              |---                               |---
+|×                 |×                 |Parallel StatefulSet    |arbitrary number |`false`                           |
+|×                 |:white_check_mark:|OrderedReady StatefulSet|the pod's index† |if no other pod running this image|
+|:white_check_mark:|×                 |Parallel StatefulSet    |arbitrary number |`false`                           |required A/P healthcheck
+|:white_check_mark:|:white_check_mark:|OrderedReady StatefulSet|the pod's index† |if no other pod running this image|required A/P healthcheck
 
 †: the pod's [ordinal index](https://kubernetes.io/docs/tutorials/stateful-application/basic-stateful-set/#pods-in-a-statefulset) is the number in the pod name; for example, the pod `foo-0` has an index of `0`.
 
 > Fissile should validate tag usage and throw an error if an unsupported combination is used.
+> The `stop-on-failure` tag can be used in any situation, if the pod should not be restarted on failure.
 
 ## Load Balancing Service
 
@@ -132,18 +129,17 @@ The general rules:
 
 - if something needs locket, it will be active/passive
 - if something connects to a DB, it should start sequentially since at some point it might need to run migrations
-- if a role's service address is not being used, it should be headless
 
 > Note: services are referenced as both `<role>.((KUBE_SERVICE_DOMAIN_SUFFIX))` as well as `<role>.((KUBERNETES_NAMESPACE))`.
 > This is inconsistent. We should only be using `<role>.((KUBE_SERVICE_DOMAIN_SUFFIX))`.
 
 |role|tags
 |---|---|
-|syslog-scheduler|(service not used)
+|syslog-scheduler|
 |adapter|
 |consul|
 |nats|(service needed for other roles to communicate with nats)
-|mysql|`sequential-startup` (doesn't need a service - it's proxied by mysql-proxy, need ordered startup to ensure healthy clustering, uses `spec.bootstrap` to perform initialization)
+|mysql|`sequential-startup`
 |postgres|`sequential-startup`
 |cf-usb|`sequential-startup` (connects to a DB)
 |diego-api|`active-passive`,`sequential-startup` (uses locket to grab a lock, connects to a db)
@@ -151,16 +147,16 @@ The general rules:
 |tcp-router|
 |routing-api|`active-passive`,`sequential-startup` (uses locket to grab a lock, connects to a db and performs migrations)
 |api|`sequential-startup` (connects to db, only the replica with `spec.bootstrap == true` runs migrations)
-|cc-worker|(service not used)
+|cc-worker|
 |blobstore|
-|cc-clock|(service not used)
-|doppler|(doesn't need a service, advertises itself)
+|cc-clock|
+|doppler|
 |log-api|
 |diego-brain|`active-passive` (uses locket to grab a lock)
 |cc-uploader|
 |diego-access|
 |nfs-broker|`sequential-startup` (connects to a DB)
-|diego-cell|(service not used)
+|diego-cell|
 |acceptance-tests-brain|`stop-on-failure`
 |acceptance-tests|`stop-on-failure`
 |smoke-tests|`stop-on-failure`
