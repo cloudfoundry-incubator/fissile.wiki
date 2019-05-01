@@ -1,47 +1,42 @@
 # ServiceAccount and PodSecurityPolicy usage
 
-While investigating privilege problems when adding istio to SCF we saw that SCF
-(and fissile) use service accounts (SAs) and pod security policies (PSPs) in a
-way that none of us seemed to understand.
+While investigating privilege problems when adding Istio to SCF we saw that SCF
+(and Fissile) use service accounts and pod security policies (PSPs) in a way
+that none of us seemed to understand.
 
 The current implementation seems to be based on a misunderstanding how these
 actually work, and they can be significantly simplified while maintaining the
 same or even better security.
 
-## How do SAs and PSPs work?
+## How do service accounts and PSPs work?
 
-Each pod is created using a SA, which will need to have one or more PSPs bound
-to it. The pod spec includes a `securityContext` that specifies any required
-settings like privilege mode or Linux capabilities.
+Each pod is created using a service account, which will need to have one or
+more PSPs bound to it. The pod spec includes a `securityContext` that specifies
+any required settings like privilege mode or Linux capabilities.
 
-The admission controller will check each PSP bound to the SA in alphabetical
-order to find one that would allow all requested settings from
+The admission controller will check each PSP bound to the service account in 
+alphabetical order to find one that satisfies all requested settings from 
 `securityContext`. If none is found, the pod is not created.
 
 The permissions of the pod will be those requested by the `securityContext`; it
-will not get all permissions that the selected PSP potentially allows.  For this
+will not get all permissions that the selected PSP potentially allows. For this
 reason it doesn't really matter which PSP was used to validate the request.
 
-## Do we need an unprivileged SA?
+## Do we need an unprivileged service account?
 
-Unprivileged SA here shall mean a SA that doesn't have any PSP granting
-privileged containers bound to it.
+Unprivileged service account in this document means a service account that 
+doesn't have any PSP bound to it that grants privileged mode to the container.
 
-The only time an unprivileged SA makes sense is when the SA also grants the
-right to create pods directly, or indirectly via deployments, stateful sets,
-etc. In that case restricting the PSP of the SA makes sense, but is only fully
-effective as long as there is no other SA in the same namespace that is
-privileged.
+The only time an unprivileged service account makes sense is when it also 
+grants the right to create pods directly, or indirectly via deployments, 
+stateful sets, replication controllers, jobs, daemons, and any other type of 
+k8s resource that creates pods. In this case, restricting the PSP of the 
+service account makes sense but is only fully effective as long as there is no 
+other service accounts that grants privileged mode in the same namespace.
 
-The problem is that if the pod can create e.g. a stateful set, then the pod spec
-can specify the privileged SA and the created pod will become privileged itself
-directly.
+Privilege escalation via pod creation is a well-known and documented issue with
+Kubernetes:
 
-If the pod can just create another pod, then it can still create an
-unprivileged pod with the privileged SA, which then in turn can create a
-privileged pod.
-
-All this is is acknowleged in the Kubernetes documentation:
 [Privilege escalation via pod creation]:
 
 > **Caution**: System administrators, use care when granting access to pod
@@ -51,35 +46,36 @@ All this is is acknowleged in the Kubernetes documentation:
 > and take any action the account could take. This applies regardless of
 > authorization mode.
 
-Therefore having additional SAs with restricted PSPs is not providing any
-additional security since we already need at least one privileged SA (for
-`diego-cell`).
+Therefore having additional service accounts with restricted PSPs is not 
+providing any additional security since we already need at least one privileged 
+service account (for `diego-cell`).
 
 [Privilege escalation via pod creation]:
 https://kubernetes.io/docs/reference/access-authn-authz/authorization/#privilege-escalation-via-pod-creation
 
 ## Privileged containers and Linux capabilities
 
-Another misunderstanding in the fissile model is the entangling of privileged
-mode and the `ALL` capabilities. We have no explicit setting in the rolemanifest
-to specify `privileged: true` in the `securityContext`. Instead we have
-overloaded `capabilities: [ALL]` to imply it. That is wrong because privileged
-mode also implies access to host system devices, which we don't need in most
-cases (probably just for `diego-cell` to allow mounting volumes inside the
-`garden-runc` containers).
+Another misunderstanding in the Fissile model is the entangling of privileged
+mode and the `ALL` capabilities. We have no explicit setting in the
+role-manifest to specify `privileged: true` in the `securityContext`. Instead,
+we have overloaded `capabilities: [ALL]` to imply it. It is wrong because
+privileged mode also implies access to host system devices, which we don't need
+in most cases (probably just for `diego-cell` to allow mounting volumes inside
+the `garden-runc` containers).
 
 ## What should we do?
 
-Note that the following actions are based on assumptions that may turn out
-to be false, so some things may be more complex than anticipated.
+Note that the following actions are based on assumptions that may turn out to 
+be false, so some things may be more complex than anticipated.
 
 ### Use the privileged PSP everywhere
 
-Get rid of the `bosh_containerization.pod-security-policy` key in the role
-manifest.  Use `bosh_containerization.run.service-account` to request a SA with
-the exact bindings needed.
+1. Get rid of the `bosh_containerization.pod-security-policy` key in the role
+manifest.
+2. Use `bosh_containerization.run.service-account` to request a service account
+with the exact bindings needed.
 
-### Provide a mechanism to request a privileged containers
+### Provide a mechanism to request privileged mode for containers
 
 Define `bosh_containerization.run.privileged`. It should apply to the
 `securityContext` of the container and not of the pod, just like
@@ -94,19 +90,21 @@ for the container `securityContext` because the default is
 > AllowPrivilegeEscalation is true always when the container is: 1) run as
 > Privileged OR 2) has CAP_SYS_ADMIN.
 
-There is a lot of code in fissile dealing with this setting, and none
-of it should be needed.
+There is a lot of code in Fissile dealing with this setting, and none of it 
+should be needed.
 
 ### Get rid of cluster roles
 
-With the exception of Eirini there should be no need to use cluster roles
-and cluster role bindings. Try to convert everything to regular roles.
+With the exception of Eirini, there should be no need to use cluster roles
+and cluster role bindings. We should be able to convert all cluster roles to
+namespaced roles.
 
 ### Document all roles
 
-We have an extensive list of role privileges without documentation why each one
-is needed. At a minimum this should be documented inside the role manifest, so
-that individual privileges can be removed when they are no longer required.
+We have an extensive list of role privileges without documentation in regards
+to why each one is needed. At a minimum, this should be documented inside the
+role manifest, so that individual privileges can be removed when they are no
+longer required.
 
 ### Update the documentation
 
@@ -120,24 +118,26 @@ to be updated to match any changes.
 
 ### Future work
 
-#### Determine more restrictive role binding for Eirini
+#### Determine role bindings for Eirini
 
-We should avoid using a ClusterRole that grants every right on the cluster, as
-that is practically the same as disabling RBAC. We should create a SA in the
-`EIRINI_KUBE_NAMESPACE` and then use a rolebinding in the SCF namespace that
-references this SA.
+We should not use a ClusterRole that grants every right on the cluster to 
+Eirini, as this is practically the same as disabling RBAC. Instead, we should
+create a Role that grants all access in the `EIRINI_KUBE_NAMESPACE`, and bind
+it to the Eirini service account in the `SCF` namespace through a RoleBinding
+that also lives in the `EIRINI_KUBE_NAMESPACE`. Another restrictive Role and
+RoleBinding should be applied in the `SCF` namespace to Eirini.
 
-See also: [Can I connect one service account to multiple namespaces - Stack Overflow?](https://stackoverflow.com/questions/53960516/can-i-connect-one-service-account-to-multiple-namespaces-in-kubernetes)
+An illustrative example of this can be found in [this gist](https://gist.github.com/f0rmiga/44f1d6090911f31ef62093978b0650b2).
 
 #### Determine how to enable Istio
 
 Once the use of PSPs has been simplified we need to figure out how to configure
-istio without granted excessive privileges when the user doesn't want to use
-istio.
+Istio without granted excessive privileges when the user doesn't want to use
+it.
 
-The Github PR for this is: [Add permission definitions for Istio automatic sidecar injection #2082 SCF](https://github.com/SUSE/scf/pull/2082)
+The Github PR for this is: [Add permission definitions for Istio automatic sidecar injection #2082 SCF](https://github.com/SUSE/scf/pull/2082).
 
-Maybe also check: [Istio install failed when PSP enabled #6806 istio](https://github.com/istio/istio/issues/6806).
+Also check: [Istio install failed when PSP enabled #6806 istio](https://github.com/istio/istio/issues/6806).
 
 #### Limit the scope of the test service accounts
 
