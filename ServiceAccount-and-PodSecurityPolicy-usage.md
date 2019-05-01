@@ -113,7 +113,7 @@ to be updated to match any changes.
 
 [capabilities.md]: https://github.com/cloudfoundry-incubator/fissile/blob/develop/docs/capabilities.md
 [Managing PSPs]: https://github.com/cloudfoundry-incubator/fissile/wiki/Managing-Pod-Security-Policies
-[Overriding capabilities]: https://code.cloudfoundry.org/fissile/wiki/Operator-overrides-of-role-capabilities
+[Overriding capabilities]: https://github.com/cloudfoundry-incubator/fissile/wiki/Operator-overrides-of-role-capabilities
 
 ### Future work
 
