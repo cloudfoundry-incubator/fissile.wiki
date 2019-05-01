@@ -42,8 +42,7 @@ unprivileged pod with the privileged SA, which then in turn can create a
 privileged pod.
 
 All this is is acknowleged in the Kubernetes documentation:
-[Privilege escalation via pod creation]
-(https://kubernetes.io/docs/reference/access-authn-authz/authorization/#privilege-escalation-via-pod-creation):
+[Privilege escalation via pod creation]:
 
 > **Caution**: System administrators, use care when granting access to pod
 > creation. A user granted permission to create pods (or controllers that create
@@ -55,6 +54,9 @@ All this is is acknowleged in the Kubernetes documentation:
 Therefore having additional SAs with restricted PSPs is not providing any
 additional security since we already need at least one privileged SA (for
 `diego-cell`).
+
+[Privilege escalation via pod creation]:
+(https://kubernetes.io/docs/reference/access-authn-authz/authorization/#privilege-escalation-via-pod-creation):
 
 ## Privileged containers and Linux capabilities
 
@@ -125,8 +127,7 @@ that is practically the same as disabling RBAC. We should create a SA in the
 `EIRINI_KUBE_NAMESPACE` and then use a rolebinding in the SCF namespace that
 references this SA.
 
-See also: [Can I connect one service account to multiple namespaces - Stack Overflow?]
-(https://stackoverflow.com/questions/53960516/can-i-connect-one-service-account-to-multiple-namespaces-in-kubernetes)
+See also: [Can I connect one service account to multiple namespaces - Stack Overflow?](https://stackoverflow.com/questions/53960516/can-i-connect-one-service-account-to-multiple-namespaces-in-kubernetes)
 
 #### Determine how to enable Istio
 
@@ -134,15 +135,13 @@ Once the use of PSPs has been simplified we need to figure out how to configure
 istio without granted excessive privileges when the user doesn't want to use
 istio.
 
-The Github PR for this is: [Add permission definitions for Istio automatic sidecar injection #2082 SCF]
-(https://github.com/SUSE/scf/pull/2082)
+The Github PR for this is: [Add permission definitions for Istio automatic sidecar injection #2082 SCF](https://github.com/SUSE/scf/pull/2082)
 
-Maybe also check: [Istio install failed when PSP enabled #6806 istio]
-(https://github.com/istio/istio/issues/6806).
+Maybe also check: [Istio install failed when PSP enabled #6806 istio](https://github.com/istio/istio/issues/6806).
 
 #### Limit the scope of the test service accounts
 
-They are cu
+TBD
 
 ## Authors
 
