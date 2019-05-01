@@ -42,7 +42,7 @@ unprivileged pod with the privileged SA, which then in turn can create a
 privileged pod.
 
 All this is is acknowleged in the Kubernetes documentation:
-[Privilege escalation via pod creation]
+[Privilege escalation via pod creation]:
 
 > **Caution**: System administrators, use care when granting access to pod
 > creation. A user granted permission to create pods (or controllers that create
@@ -55,7 +55,8 @@ Therefore having additional SAs with restricted PSPs is not providing any
 additional security since we already need at least one privileged SA (for
 `diego-cell`).
 
-[Privilege escalation via pod creation]: (https://kubernetes.io/docs/reference/access-authn-authz/authorization/#privilege-escalation-via-pod-creation):
+[Privilege escalation via pod creation]:
+https://kubernetes.io/docs/reference/access-authn-authz/authorization/#privilege-escalation-via-pod-creation
 
 ## Privileged containers and Linux capabilities
 
