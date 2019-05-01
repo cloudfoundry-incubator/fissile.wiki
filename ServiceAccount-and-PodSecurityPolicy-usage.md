@@ -32,7 +32,7 @@ grants the right to create pods directly, or indirectly via deployments,
 stateful sets, replication controllers, jobs, daemons, and any other type of 
 k8s resource that creates pods. In this case, restricting the PSP of the 
 service account makes sense but is only fully effective as long as there is no 
-other service accounts that grants privileged mode in the same namespace.
+other service account that grants privileged mode in the same namespace.
 
 Privilege escalation via pod creation is a well-known and documented issue with
 Kubernetes:
@@ -95,9 +95,8 @@ should be needed.
 
 ### Get rid of cluster roles
 
-With the exception of Eirini, there should be no need to use cluster roles
-and cluster role bindings. We should be able to convert all cluster roles to
-namespaced roles.
+There should be no need to use cluster roles and cluster role bindings. We
+should be able to convert all cluster roles to namespaced roles.
 
 ### Document all roles
 
@@ -124,15 +123,14 @@ We should not use a ClusterRole that grants every right on the cluster to
 Eirini, as this is practically the same as disabling RBAC. Instead, we should
 create a Role that grants all access in the `EIRINI_KUBE_NAMESPACE`, and bind
 it to the Eirini service account in the `SCF` namespace through a RoleBinding
-that also lives in the `EIRINI_KUBE_NAMESPACE`. Another restrictive Role and
-RoleBinding should be applied in the `SCF` namespace to Eirini.
+that also lives in the `EIRINI_KUBE_NAMESPACE`.
 
 An illustrative example of this can be found in [this gist](https://gist.github.com/f0rmiga/44f1d6090911f31ef62093978b0650b2).
 
 #### Determine how to enable Istio
 
 Once the use of PSPs has been simplified we need to figure out how to configure
-Istio without granted excessive privileges when the user doesn't want to use
+Istio without granting excessive privileges when the user doesn't want to use
 it.
 
 The Github PR for this is: [Add permission definitions for Istio automatic sidecar injection #2082 SCF](https://github.com/SUSE/scf/pull/2082).
