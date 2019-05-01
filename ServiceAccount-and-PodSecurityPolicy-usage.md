@@ -8,7 +8,7 @@ The current implementation seems to be based on a misunderstanding how these
 actually work, and they can be significantly simplified while maintaining the
 same or even better security.
 
-# How do SAs and PSPs work?
+## How do SAs and PSPs work?
 
 Each pod is created using a SA, which will need to have one or more PSPs bound
 to it. The pod spec includes a `securityContext` that specifies any required
@@ -22,7 +22,7 @@ The permissions of the pod will be those requested by the `securityContext`; it
 will not get all permissions that the selected PSP potentially allows.  For this
 reason it doesn't really matter which PSP was used to validate the request.
 
-# Do we need an unprivileged SA?
+## Do we need an unprivileged SA?
 
 Unprivileged SA here shall mean a SA that doesn't have any PSP granting
 privileged containers bound to it.
@@ -56,7 +56,7 @@ Therefore having additional SAs with restricted PSPs is not providing any
 additional security since we already need at least one privileged SA (for
 `diego-cell`).
 
-# Privileged containers and Linux capabilities
+## Privileged containers and Linux capabilities
 
 Another misunderstanding in the fissile model is the entangling of privileged
 mode and the `ALL` capabilities. We have no explicit setting in the rolemanifest
@@ -66,18 +66,18 @@ mode also implies access to host system devices, which we don't need in most
 cases (probably just for `diego-cell` to allow mounting volumes inside the
 `garden-runc` containers).
 
-# What should we do?
+## What should we do?
 
 Note that the following actions are based on assumptions that may turn out
 to be false, so some things may be more complex than anticipated.
 
-## Use the privileged PSP everywhere
+### Use the privileged PSP everywhere
 
 Get rid of the `bosh_containerization.pod-security-policy` key in the role
 manifest.  Use `bosh_containerization.run.service-account` to request a SA with
 the exact bindings needed.
 
-## Provide a mechanism to request a privileged containers
+### Provide a mechanism to request a privileged containers
 
 Define `bosh_containerization.run.privileged`. It should apply to the
 `securityContext` of the container and not of the pod, just like
@@ -95,18 +95,18 @@ for the container `securityContext` because the default is
 There is a lot of code in fissile dealing with this setting, and none
 of it should be needed.
 
-## Get rid of cluster roles
+### Get rid of cluster roles
 
 With the exception of Eirini there should be no need to use cluster roles
 and cluster role bindings. Try to convert everything to regular roles.
 
-## Document all roles
+### Document all roles
 
 We have an extensive list of role privileges without documentation why each one
 is needed. At a minimum this should be documented inside the role manifest, so
 that individual privileges can be removed when they are no longer required.
 
-## Update the documentation
+### Update the documentation
 
 There are references to the current implementation in the wiki: [Managing PSPs]
 and [Overriding capabilities] as well as the docs: [capabilities.md]. These need
@@ -116,9 +116,9 @@ to be updated to match any changes.
 [Managing PSPs]: https://github.com/cloudfoundry-incubator/fissile/wiki/Managing-Pod-Security-Policies
 [Overriding capabilities]: https://code.cloudfoundry.org/fissile/wiki/Operator-overrides-of-role-capabilities
 
-## Future work
+### Future work
 
-### Determine more restrictive role binding for Eirini
+#### Determine more restrictive role binding for Eirini
 
 We should avoid using a ClusterRole that grants every right on the cluster, as
 that is practically the same as disabling RBAC. We should create a SA in the
@@ -128,7 +128,7 @@ references this SA.
 See also: [Can I connect one service account to multiple namespaces - Stack Overflow?]
 (https://stackoverflow.com/questions/53960516/can-i-connect-one-service-account-to-multiple-namespaces-in-kubernetes)
 
-### Determine how to enable Istio
+#### Determine how to enable Istio
 
 Once the use of PSPs has been simplified we need to figure out how to configure
 istio without granted excessive privileges when the user doesn't want to use
@@ -140,10 +140,10 @@ The Github PR for this is: [Add permission definitions for Istio automatic sidec
 Maybe also check: [Istio install failed when PSP enabled #6806 istio]
 (https://github.com/istio/istio/issues/6806).
 
-### Limit the scope of the test service accounts
+#### Limit the scope of the test service accounts
 
 They are cu
 
-# Authors
+## Authors
 
 Jan Dubois <jan.dubois@suse.com> and Thulio Ferraz Assis <thulio.assis@suse.com>
