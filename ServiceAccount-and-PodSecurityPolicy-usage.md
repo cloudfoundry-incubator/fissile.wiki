@@ -42,7 +42,7 @@ unprivileged pod with the privileged SA, which then in turn can create a
 privileged pod.
 
 All this is is acknowleged in the Kubernetes documentation:
-[Privilege escalation via pod creation]:
+[Privilege escalation via pod creation]
 
 > **Caution**: System administrators, use care when granting access to pod
 > creation. A user granted permission to create pods (or controllers that create
