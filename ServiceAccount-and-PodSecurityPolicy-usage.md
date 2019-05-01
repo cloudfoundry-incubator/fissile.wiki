@@ -55,8 +55,7 @@ Therefore having additional SAs with restricted PSPs is not providing any
 additional security since we already need at least one privileged SA (for
 `diego-cell`).
 
-[Privilege escalation via pod creation]:
-(https://kubernetes.io/docs/reference/access-authn-authz/authorization/#privilege-escalation-via-pod-creation):
+[Privilege escalation via pod creation]: (https://kubernetes.io/docs/reference/access-authn-authz/authorization/#privilege-escalation-via-pod-creation):
 
 ## Privileged containers and Linux capabilities
 
