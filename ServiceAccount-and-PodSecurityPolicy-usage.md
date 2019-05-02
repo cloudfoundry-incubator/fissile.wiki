@@ -4,7 +4,7 @@ While investigating privilege problems when adding Istio to SCF we saw that SCF
 (and Fissile) use service accounts and pod security policies (PSPs) in a way
 that none of us seemed to understand.
 
-The current implementation seems to be based on a misunderstanding how these
+The current implementation seems to be based on a misunderstanding of how these
 actually work, and they can be significantly simplified while maintaining the
 same or even better security.
 
@@ -20,7 +20,7 @@ alphabetical order to find one that satisfies all requested settings from
 
 The permissions of the pod will be those requested by the `securityContext`; it
 will not get all permissions that the selected PSP potentially allows. For this
-reason it doesn't really matter which PSP was used to validate the request.
+reason, it doesn't really matter which PSP was used to validate the request.
 
 ## Do we need an unprivileged service account?
 
