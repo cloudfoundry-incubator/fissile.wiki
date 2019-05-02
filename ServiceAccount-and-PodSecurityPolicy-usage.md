@@ -68,6 +68,18 @@ the `garden-runc` containers).
 Note that the following actions are based on assumptions that may turn out to 
 be false, so some things may be more complex than anticipated.
 
+### Remove capabilities overrides in values.yaml
+
+This feature was added in [fissile#351](https://github.com/cloudfoundry-incubator/fissile/pull/351).
+It was used to selectively add capabilities to some roles on specific
+platforms only. This was a mistake; the capabilities should have been
+added globally in the role manifest. The platforms that didn't "need"
+the capabilities just had them enabled by default or were not checking
+for them.
+
+There should be no legitimate use for this features if the role manifest
+is correct.
+
 ### Use the privileged PSP everywhere
 
 1. Get rid of the `bosh_containerization.pod-security-policy` key in the role
@@ -84,14 +96,13 @@ are combined, setting a single job to privileged makes all jobs in
 the same instance group privileged (because they currently all run
 in the same container).
 
-There should be no reason to figure out a value for `allowPrivilegeEscalation`
-for the container `securityContext` because the default is
-
-> AllowPrivilegeEscalation is true always when the container is: 1) run as
-> Privileged OR 2) has CAP_SYS_ADMIN.
-
-There is a lot of code in Fissile dealing with this setting, and none of it 
-should be needed.
+The `allowPrivilegeEscalation` setting for the container `securityContext`
+should be set statically in Fissile to be always `false` unless the
+container is privileged or the capabilities include `ALL` or `SYS_ADMIN`.
+This is necessary for the `configgin-role` to update the labels on
+its own pod. See [fissile#426](https://github.com/cloudfoundry-incubator/fissile/pull/426)
+and [fissile#444](https://github.com/cloudfoundry-incubator/fissile/pull/444)
+for more information.
 
 ### Get rid of cluster roles
 
