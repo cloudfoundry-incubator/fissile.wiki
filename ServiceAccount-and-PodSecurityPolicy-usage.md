@@ -77,7 +77,7 @@ added globally in the role manifest. The platforms that didn't "need"
 the capabilities just had them enabled by default or were not checking
 for them.
 
-There should be no legitimate use for this features if the role manifest
+There should be no legitimate use for this feature if the role manifest
 is correct.
 
 ### Use the privileged PSP everywhere
