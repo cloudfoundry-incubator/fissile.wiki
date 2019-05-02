@@ -152,7 +152,7 @@ Also check: [Istio install failed when PSP enabled #6806 istio](https://github.c
 
 The brains acceptance tests currently require a cluster role with wide privileges.
 It should be possible to limit this to a single namespace, plus a cross-namespace
-service account, similar to Eirini.
+role binding, similar to Eirini.
 
 ## Authors
 
